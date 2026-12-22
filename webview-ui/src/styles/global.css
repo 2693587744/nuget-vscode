@@ -30,9 +30,9 @@ html, body, #app {
   font-family: var(--vscode-font-family, "Segoe UI", "Microsoft YaHei", Arial, sans-serif);
   font-size: 12.5px;
   overflow: hidden;
-  user-select: none;
 }
 
+button, .nu-tab, .nu-resizer { user-select: none; }
 button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
 button { background: transparent; border: 1px solid transparent; padding: 4px 10px; cursor: pointer; border-radius: 4px; }
 button:hover { background: var(--bg-hover); }

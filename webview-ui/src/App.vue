@@ -281,7 +281,8 @@ onMounted(async () => {
           if (typeof payload.active === 'string') boot.value.activeSource = payload.active;
         }
         if (typeof payload.active === 'string') activeSource.value = payload.active;
-        refreshBrowse();
+        refreshInstalled();
+        refreshBrowse(true);
         refreshUpdates();
       }
     }
@@ -381,12 +382,12 @@ async function refreshUpdates() {
 let browseRequestSeq = 0;
 
 /** 重置并加载首页 */
-async function refreshBrowse() {
-  if (browseLoading.value) return;
+async function refreshBrowse(force = false) {
+  if (browseLoading.value && !force) return;
   browseItems.value = [];
   browseSkip.value = 0;
   browseHasMore.value = false;
-  await loadBrowsePage();
+  await loadBrowsePage(force);
 }
 
 /** 加载下一页（滚动到底触发） */
@@ -395,9 +396,9 @@ async function loadMoreBrowse() {
   await loadBrowsePage();
 }
 
-async function loadBrowsePage() {
+async function loadBrowsePage(force = false) {
   // 整段加锁，并发的请求直接丢弃
-  if (browseLoading.value) return;
+  if (browseLoading.value && !force) return;
   loadingTab.value = 'browse';
   browseLoading.value = true;
   const seq = ++browseRequestSeq;
@@ -421,8 +422,10 @@ async function loadBrowsePage() {
     // 如果返回的数量等于 PAGE_SIZE，说明可能有下一页
     browseHasMore.value = list.length >= PAGE_SIZE;
   } finally {
-    if (seq === browseRequestSeq) loadingTab.value = null;
-    browseLoading.value = false;
+    if (seq === browseRequestSeq) {
+      loadingTab.value = null;
+      browseLoading.value = false;
+    }
   }
 }
 
@@ -489,8 +492,6 @@ async function onSourceChange() {
     activeSource.value = snap.active;
     if (boot.value) boot.value.activeSource = snap.active;
   }
-  await refreshBrowse();
-  await refreshUpdates();
 }
 
 async function onSourcesChanged() {
@@ -501,8 +502,6 @@ async function onSourcesChanged() {
       boot.value.activeSource = snap.active;
     }
     activeSource.value = snap.active;
-    await refreshBrowse();
-    await refreshUpdates();
   }
 }
 
