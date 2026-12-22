@@ -121,21 +121,21 @@
                 <tr v-if="meta.dependencyGroups?.length">
                   <th>依赖项</th>
                   <td>
-                    <details v-for="(g, gi) in meta.dependencyGroups" :key="gi" class="meta-dep-group">
-                      <summary>{{ g.targetFramework || '默认' }}</summary>
+                    <div v-for="(g, gi) in meta.dependencyGroups" :key="gi" class="meta-dep-group">
+                      <div class="meta-dep-tfm">{{ g.targetFramework || '默认' }}</div>
                       <ul class="meta-deps">
                         <li v-for="d in g.dependencies" :key="d.id">
-                          {{ d.id }} <span class="meta-dep-ver">{{ d.range || '无依赖项' }}</span>
+                          {{ d.id }} <span class="meta-dep-ver">{{ formatDependencyRange(d.range) }}</span>
                         </li>
                       </ul>
-                    </details>
+                    </div>
                   </td>
                 </tr>
                 <tr v-if="!meta.dependencyGroups?.length && meta.dependencies?.length">
                   <th>依赖项</th>
                   <td>
                     <ul class="meta-deps">
-                      <li v-for="d in meta.dependencies" :key="d.id">{{ d.id }} <span class="meta-dep-ver">{{ d.range || '' }}</span></li>
+                      <li v-for="d in meta.dependencies" :key="d.id">{{ d.id }} <span class="meta-dep-ver">{{ formatDependencyRange(d.range) }}</span></li>
                     </ul>
                   </td>
                 </tr>
@@ -242,6 +242,22 @@ function formatDate(iso: string): string {
   const t = Date.parse(iso);
   if (isNaN(t)) return iso;
   return new Date(t).toLocaleString();
+}
+
+function formatDependencyRange(range: string): string {
+  const r = (range || '').trim();
+  if (!r) return '';
+  const exact = /^\[([^,\[\]()]+)\]$/.exec(r);
+  if (exact) return `(= ${exact[1].trim()})`;
+  const m = /^([\[(])([^,\[\]()]*),\s*([^,\[\]()]*)([\])])$/.exec(r);
+  if (!m) return `(>= ${r})`;
+  const [, loOpen, loRaw, hiRaw, hiClose] = m;
+  const lo = loRaw.trim();
+  const hi = hiRaw.trim();
+  const parts: string[] = [];
+  if (lo) parts.push(`${loOpen === '[' ? '>=' : '>'} ${lo}`);
+  if (hi) parts.push(`${hiClose === ']' ? '<=' : '<'} ${hi}`);
+  return parts.length ? `(${parts.join(', ')})` : '';
 }
 
 
@@ -460,9 +476,9 @@ async function onProjectCheck(row: RefRow, checked: boolean) {
 .meta-table td { padding: 4px 0; vertical-align: top; word-break: break-word; }
 .meta-deps { margin: 0; padding-left: 16px; }
 .meta-deps li { line-height: 1.6; }
-.meta-dep-ver { color: var(--text-mute); margin-left: 4px; font-size: 11.5px; }
+.meta-dep-ver { color: var(--text); margin-left: 4px; font-size: 11.5px; }
 .meta-dep-group { margin: 2px 0; font-size: 11.5px; }
-.meta-dep-group summary { cursor: pointer; color: var(--text-mute); }
+.meta-dep-tfm { color: var(--text-strong); }
 .meta-source { color: var(--text-mute); font-size: 11px; word-break: break-all; }
 .nu-readme, .nu-readme * {
   /* 全局 body 设置了 user-select:none，这里显式放开，允许选择并复制自述文件内容 */

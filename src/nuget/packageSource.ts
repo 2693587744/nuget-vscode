@@ -480,9 +480,41 @@ export async function getPackageDetails(source: SourceConfig, pkgId: string, ver
     try {
       detail = await fetchJson<any>(leaf.catalogEntry, 8000, insecure);
     } catch { /* catalog 失败时降级用 leaf，避免完全没数据 */ }
+  } else if (leaf?.catalogEntry && typeof leaf.catalogEntry === 'object') {
+    detail = { ...leaf, ...leaf.catalogEntry };
+  } else if (!Array.isArray(leaf?.dependencyGroups) && !leaf?.description && idx.reg) {
+    try {
+      const entry = await findRegistrationCatalogEntry(idx.reg, pkgId, version, 8000, insecure);
+      if (entry) detail = { ...leaf, ...entry };
+    } catch {}
   }
 
   return parseCatalogEntry(detail, source.url, pkgId, version);
+}
+
+async function findRegistrationCatalogEntry(
+  regBase: string, pkgId: string, version: string, timeoutMs: number, insecure: boolean,
+): Promise<any | null> {
+  const indexUrl = `${regBase}/${encodeURIComponent(pkgId.toLowerCase())}/index.json`;
+  const index = await fetchJson<any>(indexUrl, timeoutMs, insecure);
+  const pages: any[] = Array.isArray(index?.items) ? index.items : [];
+  const want = version.toLowerCase();
+  for (const page of pages) {
+    let items: any[] = Array.isArray(page?.items) ? page.items : [];
+    if (!items.length && typeof page?.['@id'] === 'string') {
+      try {
+        const full = await fetchJson<any>(page['@id'], timeoutMs, insecure);
+        items = Array.isArray(full?.items) ? full.items : [];
+      } catch { continue; }
+    }
+    for (const it of items) {
+      const ce = it?.catalogEntry;
+      if (!ce || typeof ce !== 'object') continue;
+      const v = String(ce.version || it?.version || '').toLowerCase();
+      if (v === want) return ce;
+    }
+  }
+  return null;
 }
 
 function parseCatalogEntry(j: any, sourceUrl: string, fallbackId = '', fallbackVersion = ''): PackageMetadata {
