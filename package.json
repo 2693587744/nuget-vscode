@@ -6,7 +6,7 @@
     "type": "git",
     "url": "https://github.com/2693587744/nuget-vscode.git"
   },
-  "version": "0.1.4",
+  "version": "0.1.5",
   "publisher": "MAXMA",
   "icon": "images/icon.png",
   "engines": {

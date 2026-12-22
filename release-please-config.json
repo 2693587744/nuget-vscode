@@ -1,0 +1,11 @@
+{
+  "bootstrap-sha": "65ad17e257c40c8a15c03791aa01913f6498f97b",
+  "packages": {
+    ".": {
+      "release-type": "node",
+      "package-name": "nuget-vscode",
+      "include-component-in-tag": false,
+      "bump-minor-pre-major": true
+    }
+  }
+}
