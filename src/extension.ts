@@ -7,6 +7,7 @@ import { SourceConfig, searchPackages, queryAllPackages, queryPackageVersions, r
 import { buildRefRows, RefRow, installPackage, uninstallPackage } from './nuget/projectGraph';
 import * as sourceManager from './nuget/sourceManager';
 import { NugetPanel } from './webview/nugetPanel';
+import { l10n } from './i18n';
 
 let activeContext: vscode.ExtensionContext | undefined;
 let cachedSolution: Solution | undefined;
@@ -29,7 +30,7 @@ export async function activate(context: vscode.ExtensionContext) {
     // 启动阶段任何异常都不能让扩展宿主崩溃，记录并提示
     const msg = (err as Error)?.message || String(err);
     console.error('[nuget-vscode] activate failed:', msg);
-    vscode.window.showErrorMessage(`NuGet 扩展启动失败：${msg}`);
+    vscode.window.showErrorMessage(l10n(`Failed to start NuGet extension: ${msg}`, `NuGet 扩展启动失败：${msg}`));
   }
 }
 
@@ -64,11 +65,11 @@ function registerCommands(context: vscode.ExtensionContext) {
           canSelectFiles: true,
           canSelectMany: false,
           filters: { 'Solution': ['sln', 'slnx'] },
-          title: '选择解决方案文件 (.sln / .slnx)',
+          title: l10n('Select a solution file (.sln / .slnx)', '选择解决方案文件 (.sln / .slnx)'),
         });
         if (picked && picked[0]) slnUri = picked[0];
       }
-      if (!slnUri) { vscode.window.showInformationMessage('未选择解决方案。'); return; }
+      if (!slnUri) { vscode.window.showInformationMessage(l10n('No solution selected.', '未选择解决方案。')); return; }
       await loadSolution(slnUri);
       NugetPanel.showOrCreate(context);
     }),
@@ -147,7 +148,7 @@ async function loadSolution(uri: vscode.Uri | undefined) {
     updateSolutionContext(sln);
     if (NugetPanel.current) NugetPanel.current.postSolutionChanged();
   } catch (e) {
-    vscode.window.showErrorMessage(`解析解决方案失败：${(e as Error).message}`);
+    vscode.window.showErrorMessage(l10n(`Failed to parse solution: ${(e as Error).message}`, `解析解决方案失败：${(e as Error).message}`));
   }
 }
 
@@ -228,7 +229,7 @@ async function runDotnetRestore() {
     dotnet = process.platform === 'win32' ? 'dotnet.exe' : 'dotnet';
   }
   const sln = activeSolutionUri?.fsPath || cachedSolution?.absolutePath;
-  if (!sln) { vscode.window.showErrorMessage('未找到解决方案'); return; }
+  if (!sln) { vscode.window.showErrorMessage(l10n('Solution not found', '未找到解决方案')); return; }
   const terminal = vscode.window.createTerminal({ name: 'NuGet', cwd: path.dirname(sln) });
   terminal.show();
   terminal.sendText(`${dotnet} restore "${sln}"`);
@@ -371,7 +372,7 @@ NugetPanel.bus.on('getPackageMetadata', async ({ packageId, version }: { package
   }
   if (!ok.length) {
     // 所有源都拿不到 metadata
-    throw new Error('所有包源均无法读取包元数据');
+    throw new Error(l10n('Unable to read package metadata from all package sources', '所有包源均无法读取包元数据'));
   }
   // 优先返回能取到自述文件的结果，避免第一个源没有 README 时被误显示为空
   const chosen = ok.find((x) => !!x.readme) || ok[0];

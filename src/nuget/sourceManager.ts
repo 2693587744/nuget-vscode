@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { l10n } from '../i18n';
 import { SourceConfig } from './packageSource';
 
 /** 特殊值：表示使用全部源（可被选中为当前激活，也可设为默认） */
@@ -68,7 +69,7 @@ export async function probe(s: SourceConfig): Promise<{ ok: boolean; error?: str
   } catch (err: any) {
     // http 明文拒绝场景
     if (String(err?.message || err).includes('http')) {
-      return { ok: false, error: 'http 明文连接被拒绝，请勾选"允许 HTTP 明文"' };
+      return { ok: false, error: l10n('Plain HTTP connection rejected; enable "Allow HTTP"', 'http 明文连接被拒绝，请勾选"允许 HTTP 明文"') };
     }
     return { ok: false, error: String(err?.message || err) };
   }
@@ -77,7 +78,7 @@ export async function probe(s: SourceConfig): Promise<{ ok: boolean; error?: str
 /** CRUD 操作 */
 export async function addSource(s: SourceConfig): Promise<SourceManagerSnapshot> {
   const snap = await load();
-  if (snap.sources.some((x) => x.name === s.name)) throw new Error(`已存在同名源：${s.name}`);
+  if (snap.sources.some((x) => x.name === s.name)) throw new Error(l10n(`A source with this name already exists: ${s.name}`, `已存在同名源：${s.name}`));
   snap.sources.push(s);
   if (!snap.active) snap.active = s.name;
   if (!snap.default) snap.default = s.name;
@@ -88,7 +89,7 @@ export async function addSource(s: SourceConfig): Promise<SourceManagerSnapshot>
 export async function updateSource(name: string, s: SourceConfig): Promise<SourceManagerSnapshot> {
   const snap = await load();
   const idx = snap.sources.findIndex((x) => x.name === name);
-  if (idx < 0) throw new Error(`找不到源：${name}`);
+  if (idx < 0) throw new Error(l10n(`Source not found: ${name}`, `找不到源：${name}`));
   snap.sources[idx] = s;
   if (snap.active === name) snap.active = s.name;
   if (snap.default === name) snap.default = s.name;
@@ -108,7 +109,7 @@ export async function deleteSource(name: string): Promise<SourceManagerSnapshot>
 /** 切换当前激活源（支持 ALL_SOURCES） */
 export async function setActive(name: string): Promise<SourceManagerSnapshot> {
   const snap = await load();
-  if (!isValidTarget(snap.sources, name)) throw new Error(`找不到源：${name}`);
+  if (!isValidTarget(snap.sources, name)) throw new Error(l10n(`Source not found: ${name}`, `找不到源：${name}`));
   snap.active = name;
   await save(snap);
   return snap;
@@ -117,7 +118,7 @@ export async function setActive(name: string): Promise<SourceManagerSnapshot> {
 /** 设置默认源（支持 ALL_SOURCES），同时把当前激活切过去 */
 export async function setDefault(name: string): Promise<SourceManagerSnapshot> {
   const snap = await load();
-  if (!isValidTarget(snap.sources, name)) throw new Error(`找不到源：${name}`);
+  if (!isValidTarget(snap.sources, name)) throw new Error(l10n(`Source not found: ${name}`, `找不到源：${name}`));
   snap.default = name;
   snap.active = name;
   await save(snap);

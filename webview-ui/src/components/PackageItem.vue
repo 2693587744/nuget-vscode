@@ -19,11 +19,11 @@
         <span
           v-if="data.verified"
           class="badge-verified"
-          title="NuGet 已验证发布者：由官方或已验证的所有者发布，可信度高"
-        >已验证</span>
+          :title="t('item.verifiedTitle')"
+        >{{ t('item.verified') }}</span>
         <span v-if="authorText" class="author" :title="authorText">{{ authorText }}</span>
-        <span v-if="typeof data.totalDownloads === 'number'" class="downloads" :title="`总下载量 ${data.totalDownloads.toLocaleString()}`">
-          {{ formatDownloads(data.totalDownloads) }} 下载
+        <span v-if="typeof data.totalDownloads === 'number'" class="downloads" :title="t('item.totalDownloadsTitle', { count: data.totalDownloads.toLocaleString() })">
+          {{ t('item.downloads', { short: formatDownloads(data.totalDownloads) }) }}
         </span>
         <!-- 版本号与包名/下载量同一行，靠右 -->
         <div class="vers" @click.stop>
@@ -37,13 +37,13 @@
           </template>
 
           <template v-else-if="mode === 'update'">
-            <span v-if="data.current" class="ver outdated" :title="`当前版本 ${data.current}`">{{ data.current }}</span>
-            <span v-if="data.latest" class="ver target" :title="`可更新到 ${data.latest}`">→ {{ data.latest }}</span>
+            <span v-if="data.current" class="ver outdated" :title="t('item.currentVersionTitle', { v: data.current })">{{ data.current }}</span>
+            <span v-if="data.latest" class="ver target" :title="t('item.updateAvailableTitle', { v: data.latest })">→ {{ data.latest }}</span>
           </template>
 
           <template v-else-if="mode === 'consolidate'">
-            <span v-if="data.current" class="ver">已安装：{{ data.current }}</span>
-            <span v-if="data.latest" class="ver target">可用：{{ data.latest }}</span>
+            <span v-if="data.current" class="ver">{{ t('item.installedPrefix', { v: data.current }) }}</span>
+            <span v-if="data.latest" class="ver target">{{ t('item.availablePrefix', { v: data.latest }) }}</span>
           </template>
 
           <label v-if="!!onCheckChange">
@@ -62,7 +62,7 @@
         @mousemove="onDescMove"
         @mouseleave="onDescLeave"
       >{{ data.description || 'Package Description' }}</div>
-      <div v-if="data.isPrerelease" class="pre-badge">预发行版</div>
+      <div v-if="data.isPrerelease" class="pre-badge">{{ t('item.prerelease') }}</div>
     </div>
   </div>
 
@@ -78,6 +78,7 @@
 
 <script setup lang="ts">
 import type { PackageItemData } from '../api/types';
+import { t, isZhLocale } from '../i18n';
 import { computed, nextTick, onMounted, onUnmounted, reactive, ref, watch } from 'vue';
 
 const props = defineProps<{
@@ -175,6 +176,11 @@ const authorText = computed(() => {
 function formatDownloads(n: number): string {
   if (n < 1000) return String(n);
   if (n < 10_000) return n.toLocaleString();
+  if (!isZhLocale()) {
+    if (n < 1_000_000) return `${(n / 1_000).toFixed(1)}K`;
+    if (n < 1_000_000_000) return `${(n / 1_000_000).toFixed(n < 10_000_000 ? 2 : 1)}M`;
+    return `${(n / 1_000_000_000).toFixed(2)}B`;
+  }
   if (n < 1_000_000) return `${(n / 10_000).toFixed(n < 100_000 ? 2 : 1)}万`;
   if (n < 100_000_000) return `${(n / 1_000_000).toFixed(n < 10_000_000 ? 2 : 1)}百万`;
   if (n < 1_000_000_000) return `${(n / 100_000_000).toFixed(2)}亿`;

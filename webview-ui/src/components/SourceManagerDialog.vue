@@ -2,24 +2,24 @@
   <div class="src-mgr-mask" @click.self="$emit('close')">
     <div class="src-mgr-dialog">
       <div class="src-mgr-header">
-        <div class="src-mgr-title">程序包源</div>
-        <span class="src-mgr-hint">配置仅保存到用户全局设置，不写入项目内 nuget.config</span>
-        <button class="src-mgr-close" title="关闭" @click="$emit('close')">✕</button>
+        <div class="src-mgr-title">{{ t('sources.title') }}</div>
+        <span class="src-mgr-hint">{{ t('sources.hint') }}</span>
+        <button class="src-mgr-close" :title="t('detail.close')" @click="$emit('close')">✕</button>
       </div>
 
       <div class="src-mgr-toolbar">
-        <button class="src-mgr-add" @click="onAdd">+ 添加</button>
+        <button class="src-mgr-add" @click="onAdd">{{ t('sources.add') }}</button>
       </div>
 
       <table class="src-mgr-table">
         <thead>
           <tr>
-            <th style="width: 60px" title="当前使用">当前</th>
-            <th style="width: 60px">默认</th>
-            <th>名称</th>
-            <th>源 URL</th>
-            <th style="width: 90px">HTTP 允许</th>
-            <th style="width: 120px">状态</th>
+            <th style="width: 60px" :title="t('sources.currentTitle')">{{ t('sources.col.current') }}</th>
+            <th style="width: 60px">{{ t('sources.col.default') }}</th>
+            <th>{{ t('sources.col.name') }}</th>
+            <th>{{ t('sources.col.url') }}</th>
+            <th style="width: 90px">{{ t('sources.col.allowHttp') }}</th>
+            <th style="width: 120px">{{ t('sources.col.status') }}</th>
             <th style="width: 280px"></th>
           </tr>
         </thead>
@@ -27,18 +27,18 @@
           <!-- 全部 -->
           <tr :class="{ active: active === ALL }">
             <td>
-              <span v-if="active === ALL" class="src-mgr-badge primary">当前</span>
+              <span v-if="active === ALL" class="src-mgr-badge primary">{{ t('sources.badge.current') }}</span>
             </td>
             <td>
-              <span v-if="defaultSource === ALL" class="src-mgr-badge ok">默认</span>
+              <span v-if="defaultSource === ALL" class="src-mgr-badge ok">{{ t('sources.badge.default') }}</span>
             </td>
-            <td>全部（使用所有源）</td>
+            <td>{{ t('sources.allRowName') }}</td>
             <td class="src-mgr-url">—</td>
             <td>—</td>
-            <td>{{ sources.length }} 个源</td>
+            <td>{{ t('sources.count', { n: sources.length }) }}</td>
             <td class="src-mgr-actions">
               <button class="src-mgr-btn" @click="onSetDefault(ALL)" :disabled="defaultSource === ALL">
-                设为默认
+                {{ t('sources.setDefault') }}
               </button>
             </td>
           </tr>
@@ -46,10 +46,10 @@
           <!-- 单个源 -->
           <tr v-for="s in sources" :key="s.name" :class="{ active: s.name === active }">
             <td>
-              <span v-if="s.name === active" class="src-mgr-badge primary">当前</span>
+              <span v-if="s.name === active" class="src-mgr-badge primary">{{ t('sources.badge.current') }}</span>
             </td>
             <td>
-              <span v-if="defaultSource === s.name" class="src-mgr-badge ok">默认</span>
+              <span v-if="defaultSource === s.name" class="src-mgr-badge ok">{{ t('sources.badge.default') }}</span>
             </td>
             <td>
               <input v-if="editing === s.name" v-model="draft.name" />
@@ -63,7 +63,7 @@
               <label v-if="editing === s.name">
                 <input type="checkbox" v-model="draft.allowInsecureConnections" />
               </label>
-              <span v-else>{{ s.allowInsecureConnections ? '是' : '否' }}</span>
+              <span v-else>{{ s.allowInsecureConnections ? t('sources.yes') : t('sources.no') }}</span>
             </td>
             <td>
               <span :class="['src-mgr-badge', probeResults[s.name]?.ok === true ? 'ok' : (probeResults[s.name]?.ok === false ? 'fail' : '')]">
@@ -72,14 +72,14 @@
             </td>
             <td class="src-mgr-actions">
               <template v-if="editing === s.name">
-                <button class="src-mgr-btn" @click="onSave(s.name)">保存</button>
-                <button class="src-mgr-btn ghost" @click="editing = ''">取消</button>
+                <button class="src-mgr-btn" @click="onSave(s.name)">{{ t('sources.save') }}</button>
+                <button class="src-mgr-btn ghost" @click="editing = ''">{{ t('sources.cancel') }}</button>
               </template>
               <template v-else>
-                <button class="src-mgr-btn" @click="onSetDefault(s.name)" :disabled="defaultSource === s.name">设为默认</button>
-                <button class="src-mgr-btn ghost" @click="onEdit(s)">编辑</button>
-                <button class="src-mgr-btn ghost" @click="onProbe(s)">验证</button>
-                <button class="src-mgr-btn danger" @click="onDelete(s.name)" :disabled="sources.length <= 1">删除</button>
+                <button class="src-mgr-btn" @click="onSetDefault(s.name)" :disabled="defaultSource === s.name">{{ t('sources.setDefault') }}</button>
+                <button class="src-mgr-btn ghost" @click="onEdit(s)">{{ t('sources.edit') }}</button>
+                <button class="src-mgr-btn ghost" @click="onProbe(s)">{{ t('sources.verify') }}</button>
+                <button class="src-mgr-btn danger" @click="onDelete(s.name)" :disabled="sources.length <= 1">{{ t('sources.delete') }}</button>
               </template>
             </td>
           </tr>
@@ -87,7 +87,7 @@
       </table>
 
       <div class="src-mgr-footer">
-        <span class="src-mgr-hint">"当前"切换由顶部下拉框承担；"设为默认"后下次打开面板自动选中。"全部"指同时使用所有已配置的源。勾选 HTTP 允许后可连接 http:// 内网包源（Baget、nexus 等）。</span>
+        <span class="src-mgr-hint">{{ t('sources.footer') }}</span>
       </div>
     </div>
   </div>
@@ -96,6 +96,7 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted, onUnmounted } from 'vue';
 import { call, onNotice } from '../api/vscode';
+import { t } from '../i18n';
 import type { SourceConfig, SourceManagerSnapshot } from '../api/types';
 
 const ALL = '__all__';
@@ -118,11 +119,11 @@ async function refresh() {
 }
 
 function statusOf(name: string): string {
-  if (probing.value[name]) return '检测中…';
+  if (probing.value[name]) return t('sources.status.probing');
   const r = probeResults[name];
-  if (!r) return name === active.value ? '当前' : '未验证';
-  if (r.ok) return `${r.services?.length ?? 0} 项服务`;
-  return r.error || '失败';
+  if (!r) return name === active.value ? t('sources.status.current') : t('sources.status.unverified');
+  if (r.ok) return t('sources.status.services', { n: r.services?.length ?? 0 });
+  return r.error || t('sources.status.failed');
 }
 
 function onSetActive(_name: string) {

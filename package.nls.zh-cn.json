@@ -1,0 +1,17 @@
+{
+  "command.manageSolution": "管理解决方案的 NuGet 程序包(N)...",
+  "command.restoreSolution": "还原 NuGet 包(G)",
+  "command.openPackageSourceSettings": "配置程序包源...",
+  "command.openPackageSourceManager": "管理程序包源(M)...",
+  "command.setActiveSource": "设置当前程序包源",
+  "command.togglePrerelease": "包含预发行版",
+  "config.sources.description": "NuGet 程序包源列表。allowInsecureConnections 为 true 时允许 HTTP 明文连接（仅限内网开发环境）",
+  "config.activeSource.description": "当前激活的程序包源；值为 __all__ 时表示全部源",
+  "config.defaultSource.description": "默认程序包源，打开面板时自动选中；值为 __all__ 时表示全部源",
+  "config.includePrerelease.description": "浏览/已安装/更新 列表中是否包含预发行版（与 VS NuGet 默认一致，不勾选）",
+  "config.defaultTab.enum.updates": "打开面板时默认显示「更新」页",
+  "config.defaultTab.enum.browse": "打开面板时默认显示「浏览」页",
+  "config.defaultTab.enum.installed": "打开面板时默认显示「已安装」页",
+  "config.defaultTab.description": "打开 NuGet 面板时默认激活的页签：浏览 / 已安装 / 更新",
+  "config.dotnetPath.description": "dotnet CLI 可执行文件绝对路径；留空时按 PATH 查找"
+}

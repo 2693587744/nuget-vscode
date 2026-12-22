@@ -1,0 +1,17 @@
+{
+  "command.manageSolution": "Manage NuGet Packages for Solution...",
+  "command.restoreSolution": "Restore NuGet Packages",
+  "command.openPackageSourceSettings": "Configure Package Sources...",
+  "command.openPackageSourceManager": "Manage Package Sources...",
+  "command.setActiveSource": "Set Active Package Source",
+  "command.togglePrerelease": "Include Prerelease",
+  "config.sources.description": "List of NuGet package sources. Set allowInsecureConnections to true to allow plain HTTP connections (intranet development only).",
+  "config.activeSource.description": "Currently active package source; set to __all__ to use all sources.",
+  "config.defaultSource.description": "Default package source selected when the panel opens; set to __all__ to use all sources.",
+  "config.includePrerelease.description": "Whether to include prerelease versions in the Browse/Installed/Updates lists (same as VS NuGet default: off).",
+  "config.defaultTab.enum.updates": "Show the Updates tab by default",
+  "config.defaultTab.enum.browse": "Show the Browse tab by default",
+  "config.defaultTab.enum.installed": "Show the Installed tab by default",
+  "config.defaultTab.description": "Tab activated by default when the NuGet panel opens: Browse / Installed / Updates.",
+  "config.dotnetPath.description": "Absolute path to the dotnet CLI executable; leave empty to resolve from PATH."
+}

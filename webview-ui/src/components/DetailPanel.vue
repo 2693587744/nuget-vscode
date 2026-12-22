@@ -5,32 +5,32 @@
       <div class="icon" v-else>📦</div>
       <div class="name">{{ meta?.title || data?.id || '' }}</div>
       <span v-if="meta?.version" class="nu-detail-version">{{ meta.version }}</span>
-      <button class="nu-detail-close" title="关闭" @click="onClose?.()">✕</button>
+      <button class="nu-detail-close" :title="t('detail.close')" @click="onClose?.()">✕</button>
     </div>
 
     <div v-if="!data" class="nu-empty col">
-      <span>在左侧选择一个包以查看详细信息</span>
+      <span>{{ t('detail.selectPackage') }}</span>
     </div>
 
     <div v-else class="nu-detail-scroll">
       <!-- 项目引用（始终展示，VS 风格） -->
       <div class="nu-detail-section">
-        <div class="label">引用此包的项目</div>
+        <div class="label">{{ t('detail.referencingProjects') }}</div>
         <table>
           <thead>
             <tr>
               <th style="width: 22px"></th>
-              <th>项目</th>
-              <th>已安装</th>
-              <th style="width: 60px">包级别</th>
+              <th>{{ t('detail.col.project') }}</th>
+              <th>{{ t('detail.col.installed') }}</th>
+              <th style="width: 60px">{{ t('detail.col.level') }}</th>
             </tr>
           </thead>
           <tbody>
             <tr v-if="rowsLoading">
-              <td :colspan="4" style="text-align: center; color: var(--text-mute);">加载中…</td>
+              <td :colspan="4" style="text-align: center; color: var(--text-mute);">{{ t('app.loading') }}</td>
             </tr>
             <tr v-else-if="rows.length === 0">
-              <td :colspan="4" style="text-align: center; color: var(--text-mute);">未在任何项目中引用</td>
+              <td :colspan="4" style="text-align: center; color: var(--text-mute);">{{ t('detail.notReferenced') }}</td>
             </tr>
             <tr v-for="r in rows" :key="r.project">
               <td>
@@ -44,7 +44,7 @@
               <td>{{ r.project }}</td>
               <td>{{ r.installed || '–' }}</td>
               <td :class="r.level === '顶级' ? 'lv-top' : r.level === '间接' ? 'lv-trans' : 'lv-none'">
-                {{ r.level }}
+                {{ levelText(r.level) }}
               </td>
             </tr>
           </tbody>
@@ -54,24 +54,24 @@
       <!-- 操作区（已安装 + 版本下拉） -->
       <div class="nu-detail-section">
         <div class="nu-row-install">
-          <label>已安装:</label>
+          <label>{{ t('detail.installedLabel') }}</label>
           <span style="flex: 1" :title="installHint">{{ installLabel }}</span>
           <button
             class="primary"
             :disabled="installLevel !== '顶级' || busy !== null"
-            :title="installLevel === '顶级' ? '从顶级引用的项目中卸载' : '此包未在任何项目中直接引用，无法卸载'"
+            :title="installLevel === '顶级' ? t('detail.uninstallTitle.top') : t('detail.uninstallTitle.disabled')"
             @click="doUninstall(installTop?.project || '')"
-          >卸载</button>
+          >{{ t('detail.uninstall') }}</button>
         </div>
         <div v-if="installLevel === '间接'" class="nu-hint-warn">
-          此包为间接安装（通过其它包依赖传递引入），不支持直接卸载。
+          {{ t('detail.transitiveHint') }}
         </div>
       </div>
       <div class="nu-detail-section">
         <div class="nu-row-install">
-          <label>版本:</label>
+          <label>{{ t('detail.versionLabel') }}</label>
           <select v-model="version" :disabled="busy !== null">
-            <option v-if="(versions || []).length === 0" value="">(加载中)</option>
+            <option v-if="(versions || []).length === 0" value="">{{ t('detail.loadingOptions') }}</option>
             <option
               v-for="v in versions"
               :key="v.version"
@@ -80,49 +80,49 @@
               {{ v.isPrerelease ? ` ${v.version}` : ` ${v.version}` }}
             </option>
           </select>
-          <button class="primary" :disabled="busy !== null || !version" @click="doInstall">安装</button>
+          <button class="primary" :disabled="busy !== null || !version" @click="doInstall">{{ t('detail.install') }}</button>
         </div>
       </div>
 
       <!-- 详情 Tab：包详细信息 / 自述文件（VS 风格） -->
       <div class="nu-detail-tabs">
-        <div :class="['nu-tab', { active: tab === 'details' }]" @click="tab = 'details'">包详细信息</div>
-        <div :class="['nu-tab', { active: tab === 'readme' }]" @click="tab = 'readme'">自述文件</div>
+        <div :class="['nu-tab', { active: tab === 'details' }]" @click="tab = 'details'">{{ t('detail.tab.details') }}</div>
+        <div :class="['nu-tab', { active: tab === 'readme' }]" @click="tab = 'readme'">{{ t('detail.tab.readme') }}</div>
       </div>
       <div class="nu-detail-body">
         <!-- 包详细信息 -->
         <div v-if="tab === 'details'" class="nu-meta">
           <!-- 有 metaPreview 时立即渲染；无 preview 时显示加载态 -->
-          <div v-if="metaLoading && !meta" class="nu-empty">加载中…</div>
-          <div v-else-if="!meta" class="nu-empty">未能加载元数据</div>
+          <div v-if="metaLoading && !meta" class="nu-empty">{{ t('app.loading') }}</div>
+          <div v-else-if="!meta" class="nu-empty">{{ t('detail.failedMetadata') }}</div>
           <template v-else>
             <h3 class="meta-h">{{ meta.title || meta.id }}</h3>
             <p v-if="meta.description" class="meta-desc">{{ meta.description }}</p>
 
             <table class="meta-table">
               <tbody>
-                <tr v-if="meta.authors?.length"><th>作者</th><td>{{ meta.authors.join(', ') }}</td></tr>
+                <tr v-if="meta.authors?.length"><th>{{ t('detail.meta.authors') }}</th><td>{{ meta.authors.join(', ') }}</td></tr>
                 <tr v-if="readme">
-                  <th>自述文件</th>
-                  <td><a v-if="meta.nugetGalleryUrl" :href="meta.nugetGalleryUrl + '#show-readme-container'" target="_blank">查看自述文件</a></td>
+                  <th>{{ t('detail.meta.readme') }}</th>
+                  <td><a v-if="meta.nugetGalleryUrl" :href="meta.nugetGalleryUrl + '#show-readme-container'" target="_blank">{{ t('detail.meta.viewReadme') }}</a></td>
                 </tr>
                 <tr v-if="typeof meta.totalDownloads === 'number'">
-                  <th>下载</th>
-                  <td>{{ formatDownloads(meta.totalDownloads) }}（{{ meta.totalDownloads.toLocaleString() }}）</td>
+                  <th>{{ t('detail.meta.downloads') }}</th>
+                  <td>{{ t('detail.meta.downloadValue', { short: formatDownloads(meta.totalDownloads), full: meta.totalDownloads.toLocaleString() }) }}</td>
                 </tr>
-                <tr v-if="meta.published"><th>发布日期</th><td>{{ formatDate(meta.published) }}</td></tr>
-                <tr v-if="meta.projectUrl"><th>项目 URL</th><td><a :href="meta.projectUrl" target="_blank">{{ meta.projectUrl }}</a></td></tr>
-                <tr v-if="meta.reportAbuseUrl"><th>报告滥用情况</th><td><a :href="meta.reportAbuseUrl" target="_blank">{{ meta.reportAbuseUrl }}</a></td></tr>
-                <tr v-if="meta.licenseName || meta.licenseUrl"><th>许可证</th><td>
+                <tr v-if="meta.published"><th>{{ t('detail.meta.published') }}</th><td>{{ formatDate(meta.published) }}</td></tr>
+                <tr v-if="meta.projectUrl"><th>{{ t('detail.meta.projectUrl') }}</th><td><a :href="meta.projectUrl" target="_blank">{{ meta.projectUrl }}</a></td></tr>
+                <tr v-if="meta.reportAbuseUrl"><th>{{ t('detail.meta.reportAbuse') }}</th><td><a :href="meta.reportAbuseUrl" target="_blank">{{ meta.reportAbuseUrl }}</a></td></tr>
+                <tr v-if="meta.licenseName || meta.licenseUrl"><th>{{ t('detail.meta.license') }}</th><td>
                   <a v-if="meta.licenseUrl" :href="meta.licenseUrl" target="_blank">{{ meta.licenseName || meta.licenseUrl }}</a>
                   <span v-else>{{ meta.licenseName }}</span>
                 </td></tr>
-                <tr v-if="meta.tags?.length"><th>标记</th><td>{{ meta.tags.join(', ') }}</td></tr>
+                <tr v-if="meta.tags?.length"><th>{{ t('detail.meta.tags') }}</th><td>{{ meta.tags.join(', ') }}</td></tr>
                 <tr v-if="meta.dependencyGroups?.length">
-                  <th>依赖项</th>
+                  <th>{{ t('detail.meta.dependencies') }}</th>
                   <td>
                     <div v-for="(g, gi) in meta.dependencyGroups" :key="gi" class="meta-dep-group">
-                      <div class="meta-dep-tfm">{{ g.targetFramework || '默认' }}</div>
+                      <div class="meta-dep-tfm">{{ g.targetFramework || t('detail.meta.defaultFramework') }}</div>
                       <ul class="meta-deps">
                         <li v-for="d in g.dependencies" :key="d.id">
                           {{ d.id }} <span class="meta-dep-ver">{{ formatDependencyRange(d.range) }}</span>
@@ -132,14 +132,14 @@
                   </td>
                 </tr>
                 <tr v-if="!meta.dependencyGroups?.length && meta.dependencies?.length">
-                  <th>依赖项</th>
+                  <th>{{ t('detail.meta.dependencies') }}</th>
                   <td>
                     <ul class="meta-deps">
                       <li v-for="d in meta.dependencies" :key="d.id">{{ d.id }} <span class="meta-dep-ver">{{ formatDependencyRange(d.range) }}</span></li>
                     </ul>
                   </td>
                 </tr>
-                <tr v-if="meta.source"><th>源</th><td class="meta-source">{{ meta.source }}</td></tr>
+                <tr v-if="meta.source"><th>{{ t('detail.meta.source') }}</th><td class="meta-source">{{ meta.source }}</td></tr>
               </tbody>
             </table>
           </template>
@@ -147,15 +147,15 @@
 
         <!-- 自述文件（NuGet Gallery README，HTML 渲染，与 VS 一致） -->
         <div v-else-if="tab === 'readme'" class="nu-readme">
-          <div v-if="readmeLoading" class="nu-empty">加载中…</div>
-          <div v-else-if="!readme" class="nu-empty">该包未提供自述文件</div>
+          <div v-if="readmeLoading" class="nu-empty">{{ t('app.loading') }}</div>
+          <div v-else-if="!readme" class="nu-empty">{{ t('detail.noReadme') }}</div>
           <!-- eslint-disable-next-line vue/no-v-html -->
           <div v-else class="readme-body" v-html="readme"></div>
         </div>
       </div>
 
       <details class="options-block">
-        <summary>选项</summary>
+        <summary>{{ t('detail.options') }}</summary>
         <button @click="call('restore')" style="margin-top: 8px;" title="dotnet restore">dotnet restore</button>
       </details>
     </div>
@@ -165,6 +165,7 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue';
 import { call } from '../api/vscode';
+import { t, isZhLocale } from '../i18n';
 import type { RefRow, PackageVersionsResult, PackageMetadata } from '../api/types';
 
 interface PackageDetailData {
@@ -213,29 +214,41 @@ const installLevel = computed<'顶级' | '间接' | '未安装'>(() => {
 const installLabel = computed(() => {
   if (installLevel.value === '顶级') {
     const v = installTop.value!.installed || installedVersion.value;
-    return v ? `${v} (顶级)` : '(顶级)';
+    return v ? t('detail.installLevel.top', { v }) : t('detail.installLevel.topNoVer');
   }
   if (installLevel.value === '间接') {
     const v = installTransitive.value?.installed;
-    return v ? `${v} (间接)` : '(间接安装)';
+    return v ? t('detail.installLevel.transitive', { v }) : t('detail.installLevel.transitiveNoVer');
   }
-  return '(未安装)';
+  return t('detail.installLevel.notInstalled');
 });
 const installHint = computed(() => {
-  if (installLevel.value === '顶级') return `已在 ${installTop.value!.project} 中直接引用`;
+  if (installLevel.value === '顶级') return t('detail.installHint.top', { project: installTop.value!.project });
   if (installLevel.value === '间接') return installTransitive.value?.installed
-    ? `此包被其它包依赖传递引入（已解析到版本 ${installTransitive.value.installed}），不支持直接卸载`
-    : '此包被其它包依赖传递引入，未在任何项目中直接引用';
-  return '此包尚未安装';
+    ? t('detail.installHint.transitiveResolved', { version: installTransitive.value.installed })
+    : t('detail.installHint.transitive');
+  return t('detail.installHint.notInstalled');
 });
 
 /** 数字简洁化 */
 function formatDownloads(n: number): string {
+  if (!isZhLocale()) {
+    if (n < 1_000) return String(n);
+    if (n < 1_000_000) return `${(n / 1_000).toFixed(n < 100_000 ? 1 : 0)}K`;
+    if (n < 1_000_000_000) return `${(n / 1_000_000).toFixed(n < 10_000_000 ? 2 : 1)}M`;
+    return `${(n / 1_000_000_000).toFixed(2)}B`;
+  }
   if (n < 10_000) return String(n);
   if (n < 1_000_000) return `${(n / 10_000).toFixed(n < 100_000 ? 2 : 1)}万`;
   if (n < 100_000_000) return `${(n / 1_000_000).toFixed(n < 10_000_000 ? 2 : 1)}百万`;
   if (n < 1_000_000_000) return `${(n / 100_000_000).toFixed(2)}亿`;
   return `${(n / 1_000_000_000).toFixed(2)}B`;
+}
+
+function levelText(level: string): string {
+  if (level === '顶级') return t('detail.level.top');
+  if (level === '间接') return t('detail.level.transitive');
+  return t('detail.level.unused');
 }
 
 function formatDate(iso: string): string {
@@ -306,7 +319,7 @@ async function loadFor(id: string) {
       version.value = inList ? prefer : (versions.value[0]?.version || prefer);
     }
   } catch (e: any) {
-    error.value = e?.message || '加载失败';
+    error.value = e?.message || t('detail.error.load');
   } finally {
     rowsLoading.value = false;
   }
@@ -372,7 +385,7 @@ async function doUninstall(project: string) {
     const r = await call<{ rows: RefRow[] }>('getProjectReferencesForPackage', { packageId: props.data.id });
     rows.value = r?.rows || [];
   } catch (e: any) {
-    error.value = e?.message || '卸载失败';
+    error.value = e?.message || t('detail.error.uninstall');
   } finally {
     busy.value = null;
   }
@@ -384,13 +397,13 @@ async function doInstall() {
   try {
     const top = rows.value.find((r) => r.level === '顶级');
     const projectToInstall = top?.project || rows.value.find((r) => r.level !== '未使用')?.project;
-    if (!projectToInstall) { error.value = '未找到可安装的项目'; return; }
+    if (!projectToInstall) { error.value = t('detail.error.noProject'); return; }
     await call('installPackage', { packageId: props.data.id, version: version.value, project: projectToInstall });
     props.onAfterChange();
     const r = await call<{ rows: RefRow[] }>('getProjectReferencesForPackage', { packageId: props.data.id });
     rows.value = r?.rows || [];
   } catch (e: any) {
-    error.value = e?.message || '安装失败';
+    error.value = e?.message || t('detail.error.install');
   } finally {
     busy.value = null;
   }
@@ -409,7 +422,7 @@ async function onProjectCheck(row: RefRow, checked: boolean) {
     const r = await call<{ rows: RefRow[] }>('getProjectReferencesForPackage', { packageId: props.data.id });
     rows.value = r?.rows || [];
   } catch (e: any) {
-    error.value = e?.message || '操作失败';
+    error.value = e?.message || t('detail.error.operation');
   } finally {
     busy.value = null;
   }

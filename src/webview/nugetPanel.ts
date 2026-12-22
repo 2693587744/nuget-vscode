@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import * as path from 'path';
+import { l10n } from '../i18n';
 import type { SourceConfig } from '../nuget/packageSource';
 
 /** 共享消息总线（extension 端 ↔ webview 桥） */
@@ -32,7 +33,7 @@ export class NugetPanel {
     }
     const panel = vscode.window.createWebviewPanel(
       'nuget.solutionManager',
-      'NuGet - 解决方案',
+      l10n('NuGet - Solution', 'NuGet - 解决方案'),
       vscode.window.activeTextEditor?.viewColumn ?? vscode.ViewColumn.One,
       {
         enableScripts: true,
@@ -72,14 +73,14 @@ export class NugetPanel {
     const scriptUri = this.panel.webview.asWebviewUri(vscode.Uri.file(path.join(distDir, 'assets', 'index.js')));
     const cssUri    = this.panel.webview.asWebviewUri(vscode.Uri.file(path.join(distDir, 'assets', 'index.css')));
     return `<!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="${vscode.env.language || 'en'}">
 <head>
   <meta charset="UTF-8" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src ${this.panel.webview.cspSource} 'unsafe-inline'; img-src ${this.panel.webview.cspSource} data: https: http:; script-src ${this.panel.webview.cspSource};" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <base href="${this.panel.webview.asWebviewUri(vscode.Uri.file(distDir))}/" />
   <link rel="stylesheet" href="${cssUri}" />
-  <title>NuGet - 解决方案</title>
+  <title>${l10n('NuGet - Solution', 'NuGet - 解决方案')}</title>
 </head>
 <body>
   <div id="app"></div>

@@ -2,20 +2,20 @@
   <div class="nu-root">
     <!-- 顶栏 -->
     <div class="nu-head">
-      <div class="title">NuGet - {{ boot?.solution?.name || '解决方案' }}</div>
+      <div class="title">NuGet - {{ boot?.solution?.name || t('app.defaultSolution') }}</div>
       <div class="spacer"></div>
 
-      <label class="nu-source" title="程序包源">
-        <span style="color: var(--text-mute)">程序包源:</span>
+      <label class="nu-source" :title="t('app.sourceTitle')">
+        <span style="color: var(--text-mute)">{{ t('app.packageSource') }}</span>
         <select v-model="activeSource" @change="onSourceChange">
-          <option value="__all__">全部</option>
+          <option value="__all__">{{ t('app.allSources') }}</option>
           <option v-for="s in boot?.sources || []" :key="s.name" :value="s.name">
             {{ s.name }}
           </option>
         </select>
       </label>
-      <button class="nu-iconbtn" title="管理程序包源" @click="showSourceMgr = true">⚙</button>
-      <div style="font-size: 12px; color: var(--text-mute)">管理解决方案包</div>
+      <button class="nu-iconbtn" :title="t('app.manageSources')" @click="showSourceMgr = true">⚙</button>
+      <div style="font-size: 12px; color: var(--text-mute)">{{ t('app.manageSolutionPackages') }}</div>
     </div>
 
     <!-- 包源管理对话框 -->
@@ -23,17 +23,17 @@
 
     <!-- Tabs -->
     <div class="nu-tabs">
-      <div :class="['nu-tab', { active: tab === 'browse' }]" @click="onTab('browse')">浏览</div>
+      <div :class="['nu-tab', { active: tab === 'browse' }]" @click="onTab('browse')">{{ t('app.tab.browse') }}</div>
       <div :class="['nu-tab', { active: tab === 'installed' }]" @click="onTab('installed')">
-        已安装
+        {{ t('app.tab.installed') }}
         <span v-if="counts.installed > 0" class="badge warn">{{ counts.installed }}</span>
       </div>
       <div :class="['nu-tab', { active: tab === 'updates' }]" @click="onTab('updates')">
-        更新
+        {{ t('app.tab.updates') }}
         <span v-if="counts.updates > 0" class="badge update">{{ counts.updates }}</span>
       </div>
       <div :class="['nu-tab', { active: tab === 'consolidate' }]" @click="tab = 'consolidate'">
-        合并
+        {{ t('app.tab.consolidate') }}
         <span v-if="counts.consolidate > 0" class="badge">{{ counts.consolidate }}</span>
       </div>
     </div>
@@ -43,21 +43,21 @@
       <div class="nu-search">
         <input
           type="text"
-          placeholder="搜索(Ctrl+L)"
+          :placeholder="t('app.searchPlaceholder')"
           v-model="query"
           @keydown.enter="onSearch"
         />
         <button
           v-if="query"
           class="nu-search-clear"
-          title="清空"
+          :title="t('app.clear')"
           @click="query = ''"
         >✕</button>
       </div>
-      <button @click="onSearch" title="刷新"> ↻</button>
+      <button @click="onSearch" :title="t('app.refresh')"> ↻</button>
       <label class="prerelease">
         <input type="checkbox" v-model="includePrerelease" @change="onPrereleaseChange" />
-        <span>包括预发行版</span>
+        <span>{{ t('app.includePrerelease') }}</span>
       </label>
     </div>
 
@@ -72,20 +72,20 @@
               :checked="checked.size > 0 && checked.size === updatesItems.length"
               @change="toggleAll(($event.target as HTMLInputElement).checked)"
             />
-            <span>选择所有的包</span>
+            <span>{{ t('app.selectAll') }}</span>
             <div class="right">
-              <button class="primary" :disabled="checked.size === 0" @click="bulkUpdate">更新</button>
+              <button class="primary" :disabled="checked.size === 0" @click="bulkUpdate">{{ t('app.update') }}</button>
             </div>
           </div>
           <div v-if="loadingTab === 'updates'" class="nu-empty col">
             <div class="spinner"></div>
-            <span>检查更新中…</span>
+            <span>{{ t('app.checkingUpdates') }}</span>
           </div>
           <div v-else-if="filteredUpdates.length === 0" class="nu-empty col">
             <span v-if="boot">{{
-              updatesItems.length === 0 ? '没有可更新的包' : '没有匹配搜索条件的包'
+              updatesItems.length === 0 ? t('app.noUpdatablePackages') : t('app.noMatchingPackages')
             }}</span>
-            <span v-else>解决方案未加载。右键点击解决方案资源管理器中的 .sln 选择「管理解决方案的 NuGet 程序包」。</span>
+            <span v-else>{{ t('app.solutionNotLoadedHint') }}</span>
           </div>
           <PackageItem
             v-for="it in filteredUpdates"
@@ -103,9 +103,9 @@
         <template v-else-if="tab === 'installed'">
           <div v-if="filteredInstalled.length === 0" class="nu-empty col">
             <span v-if="boot">{{
-              installedItems.length === 0 ? '解决方案没有引用任何包' : '没有匹配搜索条件的包'
+              installedItems.length === 0 ? t('app.noPackagesReferenced') : t('app.noMatchingPackages')
             }}</span>
-            <span v-else>请先加载解决方案</span>
+            <span v-else>{{ t('app.loadSolutionFirst') }}</span>
           </div>
           <PackageItem
             v-for="it in filteredInstalled"
@@ -121,10 +121,10 @@
         <template v-else-if="tab === 'browse'">
           <div v-if="loadingTab === 'browse' && browseItems.length === 0" class="nu-empty col">
             <div class="spinner"></div>
-            <span>加载中…</span>
+            <span>{{ t('app.loading') }}</span>
           </div>
           <div v-else-if="filteredBrowse.length === 0" class="nu-empty col">
-            <span>未匹配到包</span>
+            <span>{{ t('app.noPackagesFound') }}</span>
           </div>
           <PackageItem
             v-for="it in filteredBrowse"
@@ -135,15 +135,15 @@
             @click="select(it)"
           />
           <div ref="browseSentinel" class="nu-sentinel">
-            <span v-if="browseLoading">加载中…</span>
-            <span v-else-if="browseHasMore">向下滚动加载更多</span>
-            <span v-else-if="browseItems.length > 0" class="nu-mute">— 已加载全部 —</span>
+            <span v-if="browseLoading">{{ t('app.loading') }}</span>
+            <span v-else-if="browseHasMore">{{ t('app.scrollForMore') }}</span>
+            <span v-else-if="browseItems.length > 0" class="nu-mute">{{ t('app.allLoaded') }}</span>
           </div>
         </template>
 
         <!-- Consolidate -->
         <template v-else>
-          <div class="nu-empty col">尚无合并项</div>
+          <div class="nu-empty col">{{ t('app.noConsolidateItems') }}</div>
         </template>
       </div>
 
@@ -151,7 +151,7 @@
       <div
         v-if="selected"
         class="nu-resizer"
-        title="拖动调整宽度，双击恢复默认"
+        :title="t('app.resizeHint')"
         @mousedown.prevent="startResize"
         @dblclick="resetDetailWidth"
       ></div>
@@ -165,6 +165,7 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref, computed, watch, nextTick } from 'vue';
 import { call, onNotice } from './api/vscode';
+import { t } from './i18n';
 import type {
   Bootstrap,
   PackageItemData,

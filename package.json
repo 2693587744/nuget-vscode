@@ -1,7 +1,7 @@
 {
   "name": "nuget-vscode",
   "displayName": "NuGet (Solution)",
-  "description": "管理与 Visual Studio 2026 一致的解决方案级 NuGet 包管理器",
+  "description": "Solution-level NuGet package manager consistent with Visual Studio 2026",
   "repository": {
     "type": "git",
     "url": "https://github.com/2693587744/nuget-vscode.git"
@@ -30,35 +30,35 @@
     "commands": [
       {
         "command": "nuget.manageSolution",
-        "title": "管理解决方案的 NuGet 程序包(N)...",
+        "title": "%command.manageSolution%",
         "category": "NuGet",
         "icon": "$(package)"
       },
       {
         "command": "nuget.restoreSolution",
-        "title": "还原 NuGet 包(G)",
+        "title": "%command.restoreSolution%",
         "category": "NuGet",
         "icon": "$(refresh)"
       },
       {
         "command": "nuget.openPackageSourceSettings",
-        "title": "配置程序包源...",
+        "title": "%command.openPackageSourceSettings%",
         "category": "NuGet"
       },
       {
         "command": "nuget.openPackageSourceManager",
-        "title": "管理程序包源(M)...",
+        "title": "%command.openPackageSourceManager%",
         "category": "NuGet",
         "icon": "$(settings-gear)"
       },
       {
         "command": "nuget.setActiveSource",
-        "title": "设置当前程序包源",
+        "title": "%command.setActiveSource%",
         "category": "NuGet"
       },
       {
         "command": "nuget.togglePrerelease",
-        "title": "包含预发行版",
+        "title": "%command.togglePrerelease%",
         "category": "NuGet"
       }
     ],
@@ -113,22 +113,22 @@
               "allowInsecureConnections": true
             }
           ],
-          "description": "NuGet 程序包源列表。allowInsecureConnections 为 true 时允许 HTTP 明文连接（仅限内网开发环境）"
+          "description": "%config.sources.description%"
         },
         "nuget-vscode.activeSource": {
           "type": "string",
           "default": "nuget.org",
-          "description": "当前激活的程序包源；值为 __all__ 时表示全部源"
+          "description": "%config.activeSource.description%"
         },
         "nuget-vscode.defaultSource": {
           "type": "string",
           "default": "nuget.org",
-          "description": "默认程序包源，打开面板时自动选中；值为 __all__ 时表示全部源"
+          "description": "%config.defaultSource.description%"
         },
         "nuget-vscode.includePrerelease": {
           "type": "boolean",
           "default": false,
-          "description": "浏览/已安装/更新 列表中是否包含预发行版（与 VS NuGet 默认一致，不勾选）"
+          "description": "%config.includePrerelease.description%"
         },
         "nuget-vscode.defaultTab": {
           "type": "string",
@@ -138,17 +138,17 @@
             "installed"
           ],
           "enumDescriptions": [
-            "打开面板时默认显示「更新」页",
-            "打开面板时默认显示「浏览」页",
-            "打开面板时默认显示「已安装」页"
+            "%config.defaultTab.enum.updates%",
+            "%config.defaultTab.enum.browse%",
+            "%config.defaultTab.enum.installed%"
           ],
           "default": "updates",
-          "description": "打开 NuGet 面板时默认激活的页签：浏览 / 已安装 / 更新"
+          "description": "%config.defaultTab.description%"
         },
         "nuget-vscode.dotnetPath": {
           "type": "string",
           "default": "",
-          "description": "dotnet CLI 可执行文件绝对路径；留空时按 PATH 查找"
+          "description": "%config.dotnetPath.description%"
         }
       }
     }

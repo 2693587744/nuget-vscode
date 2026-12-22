@@ -1,6 +1,7 @@
 import * as https from 'https';
 import * as http from 'http';
 import { URL } from 'url';
+import { l10n } from '../i18n';
 
 export interface SourceConfig {
   name: string;
@@ -37,7 +38,7 @@ function fetchJson<T>(rawUrl: string, timeoutMs = 8000, insecure = false): Promi
     try { url = new URL(rawUrl); } catch (e) { return reject(e); }
     // https 默认；http 需要明确允许
     if (url.protocol === 'http:' && !insecure) {
-      return reject(new Error('http 明文连接被拒绝：请在包源配置中设置 allowInsecureConnections=true'));
+      return reject(new Error(l10n('Plain HTTP connection rejected: set allowInsecureConnections=true in the package source settings', 'http 明文连接被拒绝：请在包源配置中设置 allowInsecureConnections=true')));
     }
     const lib = url.protocol === 'http:' ? http : https;
     const reqOpts: any = {
@@ -109,7 +110,7 @@ async function getServiceIndex(source: SourceConfig): Promise<{
                ?? findRes('PackageDetailsUriTemplate');
   const readme  = findRes('ReadmeUriTemplate/3.0.0-rc')
                ?? findRes('ReadmeUriTemplate');
-  if (!flat) throw new Error('源未声明 PackageBaseAddress');
+  if (!flat) throw new Error(l10n('Source does not declare PackageBaseAddress', '源未声明 PackageBaseAddress'));
   return { flat, reg, search, details, readme };
 }
 
@@ -292,7 +293,7 @@ export async function searchPackages(source: SourceConfig, opts: {
       }
       return out;
     }
-    throw new Error('源未声明 SearchQueryService / RegistrationsBaseUrl');
+    throw new Error(l10n('Source does not declare SearchQueryService / RegistrationsBaseUrl', '源未声明 SearchQueryService / RegistrationsBaseUrl'));
   } catch (err) {
     // 失败：仅当 query 为空且源未联网时返回示例列表（使 UI 不会完全空白）
     if (!opts.query) return mockPackages(source, opts.includePrerelease === false).map((m) => ({ ...m, offlineMock: true }));
@@ -472,7 +473,7 @@ export async function getPackageDetails(source: SourceConfig, pkgId: string, ver
     const url = `${idx.reg}/${encodeURIComponent(pkgId.toLowerCase())}/${encodeURIComponent(version.toLowerCase())}.json`;
     leaf = await fetchJson<any>(url, 8000, insecure);
   }
-  if (!leaf) throw new Error('源未声明 PackageDetailsUriTemplate / RegistrationsBaseUrl');
+  if (!leaf) throw new Error(l10n('Source does not declare PackageDetailsUriTemplate / RegistrationsBaseUrl', '源未声明 PackageDetailsUriTemplate / RegistrationsBaseUrl'));
 
   // 3. 如果叶子节点有 catalogEntry 字段（NuGet 官方风格），再请求一次 catalog data 拿完整元数据
   let detail = leaf;
