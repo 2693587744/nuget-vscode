@@ -8,6 +8,7 @@
   },
   "version": "0.1.4",
   "publisher": "MAXMA",
+  "icon": "images/icon.png",
   "engines": {
     "vscode": "^1.85.0"
   },
@@ -141,7 +142,7 @@
             "打开面板时默认显示「浏览」页",
             "打开面板时默认显示「已安装」页"
           ],
-          "default": "browse",
+          "default": "updates",
           "description": "打开 NuGet 面板时默认激活的页签：浏览 / 已安装 / 更新"
         },
         "nuget-vscode.dotnetPath": {

@@ -58,7 +58,7 @@
 | `nuget-vscode.activeSource` | string | `nuget.org` | 当前激活程序包源；`__all__` 表示全部源 |
 | `nuget-vscode.defaultSource` | string | `nuget.org` | 打开面板时默认选中源；`__all__` 表示全部源 |
 | `nuget-vscode.includePrerelease` | boolean | `false` | 浏览/已安装/更新列表是否包含预发行版 |
-| `nuget-vscode.defaultTab` | `updates` / `browse` / `installed` | `browse` | 打开面板时默认激活页签 |
+| `nuget-vscode.defaultTab` | `updates` / `browse` / `installed` | `updates` | 打开面板时默认激活页签 |
 | `nuget-vscode.dotnetPath` | string | `""` | `dotnet` CLI 绝对路径；留空按 `PATH` 自动查找 |
 
 ## 环境要求

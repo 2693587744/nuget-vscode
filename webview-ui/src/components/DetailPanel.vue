@@ -12,9 +12,9 @@
       <span>在左侧选择一个包以查看详细信息</span>
     </div>
 
-    <template v-else>
+    <div v-else class="nu-detail-scroll">
       <!-- 项目引用（始终展示，VS 风格） -->
-      <div class="nu-detail-section" style="flex: 0 0 auto; max-height: 40%; overflow: auto;">
+      <div class="nu-detail-section">
         <div class="label">引用此包的项目</div>
         <table>
           <thead>
@@ -89,7 +89,7 @@
         <div :class="['nu-tab', { active: tab === 'details' }]" @click="tab = 'details'">包详细信息</div>
         <div :class="['nu-tab', { active: tab === 'readme' }]" @click="tab = 'readme'">自述文件</div>
       </div>
-      <div class="nu-detail-body" style="flex: 1; min-height: 0; overflow: auto;">
+      <div class="nu-detail-body">
         <!-- 包详细信息 -->
         <div v-if="tab === 'details'" class="nu-meta">
           <!-- 有 metaPreview 时立即渲染；无 preview 时显示加载态 -->
@@ -158,7 +158,7 @@
         <summary>选项</summary>
         <button @click="call('restore')" style="margin-top: 8px;" title="dotnet restore">dotnet restore</button>
       </details>
-    </template>
+    </div>
   </div>
 </template>
 
@@ -427,6 +427,12 @@ async function onProjectCheck(row: RefRow, checked: boolean) {
 }
 .nu-detail-head {
   display: flex; align-items: center; gap: 8px;
+  flex: 0 0 auto;
+}
+.nu-detail-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
 }
 .nu-detail-head .icon img {
   width: 24px; height: 24px; display: block;
@@ -454,6 +460,10 @@ async function onProjectCheck(row: RefRow, checked: boolean) {
   display: flex; gap: 0;
   border-bottom: 1px solid var(--vscode-panel-border, #444);
   flex: 0 0 auto;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--bg-elev);
 }
 .nu-detail-tabs .nu-tab {
   padding: 6px 14px;

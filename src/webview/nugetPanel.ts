@@ -27,13 +27,13 @@ export class NugetPanel {
 
   static showOrCreate(context: vscode.ExtensionContext) {
     if (NugetPanel.current) {
-      NugetPanel.current.panel.reveal(vscode.ViewColumn.Two);
+      NugetPanel.current.panel.reveal();
       return;
     }
     const panel = vscode.window.createWebviewPanel(
       'nuget.solutionManager',
       'NuGet - 解决方案',
-      vscode.ViewColumn.Two,
+      vscode.window.activeTextEditor?.viewColumn ?? vscode.ViewColumn.One,
       {
         enableScripts: true,
         retainContextWhenHidden: true,
